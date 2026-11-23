@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Financiera Crece · Evaluación de Riesgo Crediticio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="badge">Módulo 10 · Inesdi</div>
+      <h1>Financiera Crece</h1>
+      <p class="subtitle">Evaluación inteligente de riesgo crediticio para emprendedores y proyectos</p>
+    </header>
+
+    <main class="card">
+      <h2>Simulador de Solicitud de Crédito</h2>
+      <p class="card-desc">Introduce los datos del solicitante para evaluar la viabilidad del préstamo y estimar el riesgo de impago.</p>
+
+      <form id="loanForm">
+        <div class="grid">
+          <div class="form-group">
+            <label for="person_age">Edad del solicitante</label>
+            <input type="number" id="person_age" min="18" max="100" placeholder="Ej. 28" required value="28">
+          </div>
+
+          <div class="form-group">
+            <label for="person_income">Ingreso anual (€)</label>
+            <input type="number" id="person_income" min="1000" step="500" placeholder="Ej. 35000" required value="35000">
+          </div>
+
+          <div class="form-group">
+            <label for="person_home_ownership">Situación de vivienda</label>
+            <select id="person_home_ownership" required>
+              <option value="RENT">Alquiler (RENT)</option>
+              <option value="OWN">Propiedad (OWN)</option>
+              <option value="MORTGAGE" selected>Hipoteca (MORTGAGE)</option>
+              <option value="OTHER">Otro (OTHER)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="person_emp_length">Años de empleo / actividad</label>
+            <input type="number" id="person_emp_length" min="0" max="60" step="0.5" placeholder="Ej. 4" required value="4">
+          </div>
+
+          <div class="form-group">
+            <label for="loan_intent">Motivo del crédito</label>
+            <select id="loan_intent" required>
+              <option value="VENTURE" selected>Emprendimiento / Negocio (VENTURE)</option>
+              <option value="PERSONAL">Personal</option>
+              <option value="EDUCATION">Educación</option>
+              <option value="MEDICAL">Salud</option>
+              <option value="DEBTCONSOLIDATION">Consolidación de deudas</option>
+              <option value="HOMEIMPROVEMENT">Reforma del hogar</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="loan_amnt">Importe del crédito (€)</label>
+            <input type="number" id="loan_amnt" min="500" step="500" placeholder="Ej. 8000" required value="8000">
+          </div>
+
+          <div class="form-group">
+            <label for="loan_int_rate">Tasa de interés estimada (%)</label>
+            <input type="number" id="loan_int_rate" min="1" max="40" step="0.1" placeholder="Ej. 10.5" required value="10.5">
+          </div>
+
+          <div class="form-group">
+            <label for="cb_person_default_on_file">Historial previo de impagos</label>
+            <select id="cb_person_default_on_file" required>
+              <option value="N" selected>No tiene impagos registrados (N)</option>
+              <option value="Y">Sí tiene historial de impago (Y)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn">Evaluar Solicitud de Crédito</button>
+      </form>
+
+      <div id="result" class="result hidden">
+        <div class="result-header">
+          <span class="status-indicator" id="statusBadge">Aprobado</span>
+          <h3 id="resultTitle">Resultado de la Evaluación</h3>
+        </div>
+        <p id="resultMessage"></p>
+        <div class="metrics">
+          <div class="metric">
+            <span class="metric-label">Ratio Préstamo / Ingresos</span>
+            <span class="metric-value" id="ratioValue">--</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Nivel de Riesgo Estimado</span>
+            <span class="metric-value" id="riskLevel">--</span>
+          </div>
+        </div>
+        <div class="api-notice">
+          ℹ️ <strong>Nota de la Sesión 1:</strong> Simulación preliminar en frontend. En la Sesión 3 se conectará al modelo de Machine Learning alojado en Render.
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>Proyecto Módulo 10 · Danna Oñate · Inesdi 2026</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
