@@ -3,21 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Catálogo de préstamos para explorar datos históricos de riesgo crediticio.">
-  <title>CrediGo · Catálogo de préstamos</title>
+  <meta name="description" content="CrediGo · Plataforma inteligente de evaluación de riesgo crediticio con Machine Learning.">
+  <title>CrediGo · Evaluación de Riesgo Crediticio</title>
   <style>
     :root {
       color-scheme: light;
       --primary: #1e3a8a;
-      --primary-hover: #1e40af;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #0ea5e9;
       --bg: #f8fafc;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --danger: #b91c1c;
-      --success: #15803d;
-      --radius: 12px;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
     }
 
     * {
@@ -26,10 +39,11 @@
 
     body {
       margin: 0;
-      padding: 2rem 1rem;
+      padding: 1.5rem 1rem;
       background: var(--bg);
       color: var(--text);
-      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     button, input, select {
@@ -37,25 +51,26 @@
     }
 
     .container {
-      width: min(1100px, 100%);
+      width: min(1160px, 100%);
       margin: 0 auto;
     }
 
+    /* Pantalla de autenticación */
     .auth-screen {
       display: grid;
-      min-height: calc(100vh - 4rem);
+      min-height: calc(100vh - 3rem);
       place-items: center;
     }
 
     .auth-shell {
       display: grid;
-      width: min(940px, 100%);
-      grid-template-columns: 0.9fr 1.1fr;
+      width: min(960px, 100%);
+      grid-template-columns: 0.95fr 1.05fr;
       overflow: hidden;
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 24px;
       background: var(--surface);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+      box-shadow: var(--shadow-lg);
     }
 
     .auth-brand-panel {
@@ -63,70 +78,91 @@
       min-height: 560px;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2.5rem;
-      background: linear-gradient(145deg, #172554, #1d4ed8 62%, #38bdf8);
+      padding: 3rem 2.5rem;
+      background: linear-gradient(145deg, #0f172a, #1e3a8a 55%, #0284c7);
       color: #fff;
     }
 
     .auth-brand-panel .badge {
       width: fit-content;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
+      backdrop-filter: blur(8px);
     }
 
     .auth-brand-panel h1 {
-      margin: 0 0 0.75rem;
+      margin: 0 0 0.85rem;
       color: #fff;
-      font-size: clamp(2rem, 4vw, 2.8rem);
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .auth-brand-panel p {
       max-width: 25rem;
       color: #e0f2fe;
+      font-size: 1.05rem;
+      line-height: 1.6;
     }
 
     .auth-brand-mark {
       display: grid;
-      width: 58px;
-      height: 58px;
+      width: 62px;
+      height: 62px;
       place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.14);
-      font-size: 1.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      font-size: 1.75rem;
       font-weight: 800;
+      backdrop-filter: blur(8px);
     }
 
     .auth-card {
       align-self: center;
-      padding: clamp(1.5rem, 5vw, 3.25rem);
+      padding: clamp(2rem, 5vw, 3.5rem);
     }
 
     .auth-card h2 {
-      margin: 0 0 0.35rem;
-      font-size: 1.65rem;
+      margin: 0 0 0.4rem;
+      font-size: 1.8rem;
+      letter-spacing: -0.01em;
     }
 
     .auth-card > .muted {
-      margin-bottom: 1.5rem;
-    }
-
-    .header {
-      margin-bottom: 1.5rem;
-      text-align: center;
+      margin-bottom: 1.75rem;
     }
 
     .badge {
-      display: inline-block;
-      margin-bottom: 0.5rem;
-      padding: 0.25rem 0.75rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem 0.85rem;
       border-radius: 999px;
       background: #e0e7ff;
       color: #3730a3;
       font-size: 0.8rem;
       font-weight: 700;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+    }
+
+    .badge.green {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge.red {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge.yellow {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning-border);
     }
 
     h1, h2, h3, p {
@@ -134,9 +170,10 @@
     }
 
     h1 {
-      margin-bottom: 0.25rem;
+      margin-bottom: 0.3rem;
       color: var(--primary);
-      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      letter-spacing: -0.02em;
     }
 
     .subtitle, .muted {
@@ -144,43 +181,40 @@
     }
 
     .panel {
-      margin-bottom: 1rem;
-      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+      padding: 1.75rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--surface);
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--shadow-sm);
     }
 
     .panel h2 {
-      margin-bottom: 0.75rem;
-      font-size: 1.2rem;
-    }
-
-    .auth-form, .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 0.85rem;
-      align-items: end;
+      margin-bottom: 0.5rem;
+      font-size: 1.35rem;
+      color: var(--text);
     }
 
     .auth-form {
+      display: grid;
       grid-template-columns: 1fr;
+      gap: 1.1rem;
     }
 
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.35rem;
-      margin: 1rem 0 1.25rem;
-      padding: 0.3rem;
-      border-radius: 9px;
+      margin: 1rem 0 1.5rem;
+      padding: 0.35rem;
+      border-radius: 11px;
       background: #f1f5f9;
     }
 
     .auth-tab {
       background: transparent;
       color: var(--muted);
+      border-radius: 8px;
     }
 
     .auth-tab:hover {
@@ -192,61 +226,92 @@
       background: #fff;
       color: var(--primary);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+      font-weight: 700;
     }
 
     .auth-submit {
       width: 100%;
-      margin-top: 0.25rem;
+      margin-top: 0.5rem;
     }
 
+    /* Layout de la aplicación principal */
     .app-screen {
       display: grid;
-      width: min(1280px, 100%);
-      min-height: calc(100vh - 4rem);
-      grid-template-columns: 230px minmax(0, 1fr);
-      gap: 1.25rem;
+      width: min(1300px, 100%);
+      min-height: calc(100vh - 3rem);
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 1.5rem;
       margin: 0 auto;
     }
 
     .app-sidebar {
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
-      padding: 1.25rem;
+      gap: 1.5rem;
+      padding: 1.75rem 1.25rem;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       background: var(--surface);
+      box-shadow: var(--shadow-sm);
     }
 
     .sidebar-brand {
-      padding: 0.5rem 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0.5rem;
       color: var(--primary);
-      font-size: 1.2rem;
-      font-weight: 750;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sidebar-brand-badge {
+      display: inline-block;
+      width: 32px;
+      height: 32px;
+      line-height: 32px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border-radius: 8px;
+      font-size: 1.1rem;
     }
 
     .app-nav {
       display: grid;
-      gap: 0.45rem;
+      gap: 0.5rem;
     }
 
     .app-nav button {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
       background: transparent;
-      color: #334155;
+      color: #475569;
       text-align: left;
+      font-weight: 600;
+      transition: all 0.15s ease;
     }
 
-    .app-nav button:hover,
+    .app-nav button:hover {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
     .app-nav button[aria-current="page"] {
-      background: #e0e7ff;
+      background: var(--primary-light);
       color: var(--primary);
+      font-weight: 700;
     }
 
     .sidebar-account {
       display: grid;
-      gap: 0.6rem;
+      gap: 0.75rem;
       margin-top: auto;
-      padding-top: 1rem;
+      padding-top: 1.25rem;
       border-top: 1px solid var(--border);
     }
 
@@ -262,14 +327,17 @@
     }
 
     .app-header {
-      margin-bottom: 1rem;
-      padding: 1rem 0.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+      padding: 0.5rem 0.25rem;
     }
 
     .app-header .eyebrow {
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.25rem;
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -277,44 +345,61 @@
 
     .app-header h1 {
       margin: 0;
-      font-size: 1.8rem;
+      font-size: 1.9rem;
     }
 
     label {
       display: block;
-      margin-bottom: 0.3rem;
+      margin-bottom: 0.4rem;
       font-size: 0.88rem;
       font-weight: 650;
+      color: #334155;
+    }
+
+    .form-hint {
+      margin-top: 0.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     input, select {
       width: 100%;
-      min-height: 42px;
-      padding: 0.55rem 0.7rem;
+      min-height: 44px;
+      padding: 0.6rem 0.85rem;
       border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       background: #fff;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus, select:focus, button:focus-visible {
-      outline: 3px solid rgba(30, 58, 138, 0.22);
-      outline-offset: 2px;
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.18);
     }
 
     button {
-      min-height: 42px;
-      padding: 0.55rem 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.65rem 1.25rem;
       border: 0;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       background: var(--primary);
       color: #fff;
       font-weight: 650;
       cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
     }
 
     button:hover {
       background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.99);
     }
 
     button.secondary {
@@ -324,56 +409,193 @@
     }
 
     button.secondary:hover {
-      background: #f1f5f9;
+      background: #f8fafc;
+      border-color: #94a3b8;
     }
 
     button.favorite {
       min-height: 36px;
-      padding: 0.4rem 0.65rem;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
       white-space: nowrap;
     }
 
     .button-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.75rem;
+      align-items: center;
     }
 
     .notice {
-      margin: 0 0 1rem;
-      padding: 0.75rem 0.9rem;
+      margin: 0 0 1.25rem;
+      padding: 0.85rem 1.1rem;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
+      font-size: 0.95rem;
     }
 
     .notice.error {
-      border-color: #fecaca;
-      background: #fef2f2;
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
       color: var(--danger);
     }
 
     .notice.success {
-      border-color: #bbf7d0;
-      background: #f0fdf4;
+      border-color: var(--success-border);
+      background: var(--success-bg);
       color: var(--success);
+    }
+
+    .notice.info {
+      border-color: #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+    }
+
+    /* Grillas de formularios */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      align-items: end;
+      margin-bottom: 1.25rem;
+    }
+
+    .predict-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Sección Simulador IA y Resultados */
+    .model-info-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+    }
+
+    .model-info-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-value.green {
+      color: var(--success);
+    }
+
+    .prediction-card {
+      margin-top: 1.5rem;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .prediction-card.approved {
+      border-color: var(--success-border);
+      background: linear-gradient(180deg, #f0fdf4, #ffffff 60%);
+    }
+
+    .prediction-card.rejected {
+      border-color: var(--danger-border);
+      background: linear-gradient(180deg, #fef2f2, #ffffff 60%);
+    }
+
+    .prediction-card.conditional {
+      border-color: var(--warning-border);
+      background: linear-gradient(180deg, #fffbeb, #ffffff 60%);
+    }
+
+    .prediction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .verdict-badge {
+      font-size: 1.25rem;
+      font-weight: 800;
+      padding: 0.45rem 1.25rem;
+      border-radius: 999px;
+    }
+
+    .verdict-badge.approved {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .verdict-badge.rejected {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .verdict-badge.conditional {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-sm);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       background: #fff;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
     }
 
     th, td {
-      padding: 0.7rem;
+      padding: 0.85rem 1rem;
       border-bottom: 1px solid var(--border);
       text-align: left;
       vertical-align: middle;
@@ -381,9 +603,16 @@
     }
 
     th {
-      background: #f1f5f9;
+      background: #f8fafc;
       color: #334155;
       font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
     }
 
     tr:last-child td {
@@ -391,37 +620,59 @@
     }
 
     .empty {
-      padding: 1.25rem;
+      padding: 2.5rem 1rem;
       color: var(--muted);
       text-align: center;
+      font-size: 1rem;
     }
 
     footer {
-      margin: 1.5rem 0 0;
+      margin: 2.5rem 0 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.85rem;
       text-align: center;
+      line-height: 1.6;
     }
 
     footer a {
       color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
     }
 
     [hidden] {
       display: none !important;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 768px) {
       body {
-        padding: 1rem 0.6rem;
+        padding: 0.75rem;
       }
 
-      .panel {
+      .app-screen {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .app-sidebar {
         padding: 1rem;
+        gap: 0.75rem;
       }
 
-      .auth-screen, .app-screen {
-        min-height: calc(100vh - 2rem);
+      .app-nav {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .app-nav button {
+        padding: 0.6rem;
+        font-size: 0.85rem;
+        justify-content: center;
       }
 
       .auth-shell {
@@ -430,38 +681,14 @@
 
       .auth-brand-panel {
         min-height: auto;
-        gap: 2rem;
-        padding: 1.5rem;
-      }
-
-      .auth-brand-mark {
-        display: none;
-      }
-
-      .app-screen {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-
-      .app-sidebar {
-        gap: 0.5rem;
-        padding: 0.75rem;
-      }
-
-      .app-nav {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .sidebar-account {
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        margin-top: 0;
+        padding: 2rem 1.5rem;
       }
     }
   </style>
 </head>
 <body>
   <main>
+    <!-- Pantalla de Login / Registro -->
     <section id="auth-screen" class="auth-screen" aria-labelledby="auth-heading">
       <div class="auth-shell">
         <div class="auth-brand-panel">
@@ -471,12 +698,12 @@
           </div>
           <div>
             <h1>CrediGo</h1>
-            <p>Un espacio para explorar solicitudes y hacer seguimiento de forma sencilla.</p>
+            <p>Plataforma inteligente de riesgo financiero para emprendedores y solicitantes.</p>
           </div>
         </div>
         <div class="auth-card">
-          <h2 id="auth-heading">Bienvenida</h2>
-          <p id="auth-description" class="muted">Inicia sesión para acceder a tu espacio de trabajo.</p>
+          <h2 id="auth-heading">Bienvenida a CrediGo</h2>
+          <p id="auth-description" class="muted">Inicia sesión para explorar el catálogo y evaluar solicitudes con Machine Learning.</p>
           <p id="auth-notice" class="notice" role="status" aria-live="polite" hidden></p>
           <div class="auth-tabs" aria-label="Tipo de acceso">
             <button id="login-mode" class="auth-tab" type="button" aria-pressed="true">Iniciar sesión</button>
@@ -485,11 +712,11 @@
           <form id="auth-form" class="auth-form">
             <div>
               <label for="email">Correo electrónico</label>
-              <input id="email" name="email" type="email" autocomplete="email" required>
+              <input id="email" name="email" type="email" placeholder="nombre@correo.com" autocomplete="email" required>
             </div>
             <div>
               <label for="password">Contraseña</label>
-              <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+              <input id="password" name="password" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password" minlength="6" required>
             </div>
             <button id="auth-submit" class="auth-submit" type="submit">Entrar</button>
           </form>
@@ -497,12 +724,23 @@
       </div>
     </section>
 
+    <!-- Pantalla Principal tras Login -->
     <section id="app-screen" class="app-screen" hidden>
       <aside class="app-sidebar">
-        <div class="sidebar-brand">CrediGo</div>
+        <div class="sidebar-brand">
+          <span class="sidebar-brand-badge">C</span>
+          CrediGo
+        </div>
         <nav class="app-nav" aria-label="Navegación principal">
-          <button type="button" data-view="catalog" aria-current="page">Catálogo</button>
-          <button type="button" data-view="favorites" aria-current="false">Mis favoritos</button>
+          <button type="button" data-view="catalog" aria-current="page">
+            <span>📋</span> Catálogo
+          </button>
+          <button type="button" data-view="simulator" aria-current="false">
+            <span>🤖</span> Simulador IA
+          </button>
+          <button type="button" data-view="favorites" aria-current="false">
+            <span>⭐</span> Favoritos
+          </button>
         </nav>
         <div class="sidebar-account">
           <p id="user-email"></p>
@@ -512,14 +750,18 @@
 
       <div class="app-content">
         <header class="app-header">
-          <p class="eyebrow">Tu espacio de trabajo</p>
-          <h1 id="view-title">Catálogo de préstamos</h1>
+          <div>
+            <p class="eyebrow">Espacio de Trabajo</p>
+            <h1 id="view-title">Catálogo de préstamos</h1>
+          </div>
+          <span id="api-status-badge" class="badge">API Render: Conectando...</span>
         </header>
         <p id="app-notice" class="notice" role="status" aria-live="polite" hidden></p>
 
+        <!-- Vista 1: Catálogo de Préstamos (Supabase) -->
         <section id="catalog-view" class="panel" aria-labelledby="filters-heading">
-          <h2 id="filters-heading">Explorar solicitudes</h2>
-          <p class="muted">Se muestran como máximo 50 registros por consulta.</p>
+          <h2 id="filters-heading">Explorar préstamos históricos</h2>
+          <p class="muted">Filtrado directo sobre los 32.409 préstamos alojados en Supabase (máx. 50 por consulta).</p>
           <form id="filter-form" class="filter-grid">
             <div>
               <label for="intent-filter">Motivo del préstamo</label>
@@ -537,17 +779,17 @@
               <label for="status-filter">Estado del préstamo</label>
               <select id="status-filter" name="status">
                 <option value="">Todos los estados</option>
-                <option value="0">Sin impago (0)</option>
-                <option value="1">Impago (1)</option>
+                <option value="0">Solvente / Sin impago (0)</option>
+                <option value="1">Impago / Default (1)</option>
               </select>
             </div>
             <div>
               <label for="income-min">Ingreso anual mínimo (€)</label>
-              <input id="income-min" name="income-min" type="number" min="0" step="1000" inputmode="numeric">
+              <input id="income-min" name="income-min" type="number" min="0" step="1000" placeholder="Ej: 20000">
             </div>
             <div>
               <label for="income-max">Ingreso anual máximo (€)</label>
-              <input id="income-max" name="income-max" type="number" min="0" step="1000" inputmode="numeric">
+              <input id="income-max" name="income-max" type="number" min="0" step="1000" placeholder="Ej: 80000">
             </div>
             <div class="button-row">
               <button type="submit">Aplicar filtros</button>
@@ -566,7 +808,7 @@
                   <th>Importe</th>
                   <th>Tasa</th>
                   <th>Estado</th>
-                  <th>Favorito</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody id="catalog-rows"></tbody>
@@ -574,8 +816,151 @@
           </div>
         </section>
 
+        <!-- Vista 2: Simulador de Riesgo IA (API Render) -->
+        <section id="simulator-view" class="panel" aria-labelledby="simulator-heading" hidden>
+          <h2 id="simulator-heading">Simulador de Riesgo Crediticio con IA</h2>
+          <p class="muted">Introduce los datos del solicitante para predecir en tiempo real la viabilidad del préstamo y la probabilidad de impago.</p>
+
+          <div id="model-banner" class="model-info-banner">
+            <div>
+              <div class="stat-label">Modelo Activo en Render</div>
+              <div id="model-algorithm" class="stat-value">HistGradientBoostingClassifier</div>
+            </div>
+            <div class="model-info-stats">
+              <div class="stat-item">
+                <span class="stat-label">Exactitud del Modelo</span>
+                <span id="model-accuracy" class="stat-value green">94.03%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Predicción Ingenua</span>
+                <span id="model-naive" class="stat-value">78.12%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Mejora Neta</span>
+                <span id="model-gain" class="stat-value green">+15.91 pts</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="predict-form">
+            <div class="predict-grid">
+              <div>
+                <label for="p-age">Edad del solicitante</label>
+                <input id="p-age" name="person_age" type="number" min="18" max="100" value="28" required>
+                <div class="form-hint">Años cumplidos (18 a 100)</div>
+              </div>
+              <div>
+                <label for="p-income">Ingreso anual (€)</label>
+                <input id="p-income" name="person_income" type="number" min="1000" step="500" value="48000" required>
+                <div class="form-hint">Ingresos brutos anuales</div>
+              </div>
+              <div>
+                <label for="p-home">Situación de vivienda</label>
+                <select id="p-home" name="person_home_ownership" required>
+                  <option value="RENT" selected>En alquiler (RENT)</option>
+                  <option value="MORTGAGE">Con hipoteca (MORTGAGE)</option>
+                  <option value="OWN">Vivienda propia (OWN)</option>
+                  <option value="OTHER">Otro (OTHER)</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-emp">Años de empleo</label>
+                <input id="p-emp" name="person_emp_length" type="number" min="0" max="60" step="0.5" value="3.5" required>
+                <div class="form-hint">Antigüedad laboral en la empresa</div>
+              </div>
+              <div>
+                <label for="p-intent">Motivo del préstamo</label>
+                <select id="p-intent" name="loan_intent" required>
+                  <option value="VENTURE" selected>Emprendimiento / Negocio (VENTURE)</option>
+                  <option value="EDUCATION">Educación</option>
+                  <option value="PERSONAL">Personal</option>
+                  <option value="MEDICAL">Salud</option>
+                  <option value="DEBTCONSOLIDATION">Consolidación de deudas</option>
+                  <option value="HOMEIMPROVEMENT">Mejora del hogar</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-grade">Calificación estimada del crédito</label>
+                <select id="p-grade" name="loan_grade" required>
+                  <option value="A">Grado A (Máxima calidad)</option>
+                  <option value="B" selected>Grado B (Buena calidad)</option>
+                  <option value="C">Grado C (Riesgo moderado)</option>
+                  <option value="D">Grado D (Riesgo medio-alto)</option>
+                  <option value="E">Grado E (Alto riesgo)</option>
+                  <option value="F">Grado F (Muy alto riesgo)</option>
+                  <option value="G">Grado G (Máximo riesgo)</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-amount">Monto solicitado (€)</label>
+                <input id="p-amount" name="loan_amnt" type="number" min="500" max="100000" step="500" value="8000" required>
+                <div class="form-hint">Capital del préstamo</div>
+              </div>
+              <div>
+                <label for="p-rate">Tasa de interés estimada (%)</label>
+                <input id="p-rate" name="loan_int_rate" type="number" min="1" max="40" step="0.1" value="10.5" required>
+                <div class="form-hint">Interés anual propuesto</div>
+              </div>
+              <div>
+                <label for="p-default">¿Historial previo de impagos?</label>
+                <select id="p-default" name="cb_person_default_on_file" required>
+                  <option value="N" selected>No (Sin antecedentes de mora)</option>
+                  <option value="Y">Sí (Con antecedentes de impago)</option>
+                </select>
+              </div>
+              <div>
+                <label for="p-credlen">Años con historial crediticio</label>
+                <input id="p-credlen" name="cb_person_cred_hist_length" type="number" min="0" max="50" value="4" required>
+                <div class="form-hint">Tiempo desde su primer producto financiero</div>
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button id="predict-submit-btn" type="submit">
+                <span>⚡</span> Evaluar Solicitud con IA
+              </button>
+              <button id="predict-sample-good" class="secondary" type="button">Cargar perfil solvente</button>
+              <button id="predict-sample-risk" class="secondary" type="button">Cargar perfil de riesgo</button>
+            </div>
+          </form>
+
+          <!-- Tarjeta de Resultado de la Predicción -->
+          <div id="prediction-result" class="prediction-card" hidden>
+            <div class="prediction-header">
+              <div>
+                <span class="stat-label">Veredicto del Modelo</span>
+                <h3 id="result-title" style="margin: 0.25rem 0 0; font-size: 1.6rem;">—</h3>
+              </div>
+              <span id="result-badge" class="verdict-badge approved">APROBADO</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.25rem 0;">
+              <div class="stat-item">
+                <span class="stat-label">Probabilidad de Impago</span>
+                <span id="result-prob" class="stat-value" style="font-size: 1.5rem;">0.0%</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Nivel de Riesgo</span>
+                <span id="result-risk" class="stat-value">Bajo</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Proporción Préstamo/Ingreso</span>
+                <span id="result-ratio" class="stat-value">0%</span>
+              </div>
+            </div>
+
+            <div class="progress-bar-wrap">
+              <div id="result-progress" class="progress-bar-fill" style="width: 0%; background: var(--success);"></div>
+            </div>
+
+            <p id="result-recommendation" style="margin-top: 1rem; font-weight: 500; font-size: 1rem; color: #334155;"></p>
+          </div>
+        </section>
+
+        <!-- Vista 3: Favoritos (Supabase con RLS) -->
         <section id="favorites-view" class="panel" aria-labelledby="favorites-heading" hidden>
           <h2 id="favorites-heading">Solicitudes guardadas</h2>
+          <p class="muted">Tus préstamos guardados en Supabase mediante seguridad por usuario (RLS).</p>
           <p id="favorites-count" class="muted" aria-live="polite"></p>
           <div class="table-wrap">
             <table>
@@ -597,8 +982,11 @@
         </section>
 
         <footer>
-          Datos: <a href="https://www.kaggle.com/datasets/laotse/credit-risk-dataset" target="_blank" rel="noreferrer">Credit Risk Dataset (Kaggle)</a>.
-          Licencia: CC0, dominio público. Datos históricos con fines académicos; no constituyen una decisión crediticia real.
+          <p>
+            <strong>CrediGo</strong> · Proyecto Módulo 10 (Inesdi). API predictiva servida en <a href="https://proyecto-financiera.onrender.com/docs" target="_blank" rel="noreferrer">Render</a>.
+            Base de datos en <a href="https://xstipjtqglzbqqtksoft.supabase.co" target="_blank" rel="noreferrer">Supabase</a>.
+            Dataset: <a href="https://www.kaggle.com/datasets/laotse/credit-risk-dataset" target="_blank" rel="noreferrer">Credit Risk Dataset (Kaggle)</a> (CC0).
+          </p>
         </footer>
       </div>
     </section>
@@ -608,6 +996,8 @@
     const SUPABASE_URL = 'https://xstipjtqglzbqqtksoft.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LZUdEAPhq4qSuxCP-_IZpQ_bWG40V7v';
     const SUPABASE_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const API_BASE_URL = 'https://proyecto-financiera.onrender.com';
+
     const CATALOG_COLUMNS = [
       'id',
       'person_age',
@@ -629,9 +1019,15 @@
     const catalogCount = document.getElementById('catalog-count');
     const favoritesCount = document.getElementById('favorites-count');
     const catalogView = document.getElementById('catalog-view');
+    const simulatorView = document.getElementById('simulator-view');
     const favoritesView = document.getElementById('favorites-view');
     const viewTitle = document.getElementById('view-title');
     const filterForm = document.getElementById('filter-form');
+    const predictForm = document.getElementById('predict-form');
+    const predictSubmitBtn = document.getElementById('predict-submit-btn');
+    const predictionResult = document.getElementById('prediction-result');
+    const apiStatusBadge = document.getElementById('api-status-badge');
+
     const currency = new Intl.NumberFormat('es-ES', {
       style: 'currency',
       currency: 'EUR',
@@ -672,10 +1068,14 @@
     }
 
     function setActiveView(view) {
-      currentView = view === 'favorites' ? 'favorites' : 'catalog';
+      currentView = ['catalog', 'simulator', 'favorites'].includes(view) ? view : 'catalog';
       catalogView.hidden = currentView !== 'catalog';
+      simulatorView.hidden = currentView !== 'simulator';
       favoritesView.hidden = currentView !== 'favorites';
-      viewTitle.textContent = currentView === 'catalog' ? 'Catálogo de préstamos' : 'Mis favoritos';
+
+      if (currentView === 'catalog') viewTitle.textContent = 'Catálogo de préstamos';
+      if (currentView === 'simulator') viewTitle.textContent = 'Simulador IA de Riesgo';
+      if (currentView === 'favorites') viewTitle.textContent = 'Mis favoritos';
 
       for (const button of document.querySelectorAll('[data-view]')) {
         button.setAttribute('aria-current', button.dataset.view === currentView ? 'page' : 'false');
@@ -687,9 +1087,9 @@
       const isSignup = authMode === 'signup';
       document.getElementById('login-mode').setAttribute('aria-pressed', String(!isSignup));
       document.getElementById('signup-mode').setAttribute('aria-pressed', String(isSignup));
-      document.getElementById('auth-heading').textContent = isSignup ? 'Crea tu cuenta' : 'Bienvenida';
+      document.getElementById('auth-heading').textContent = isSignup ? 'Crea tu cuenta' : 'Bienvenida a CrediGo';
       document.getElementById('auth-description').textContent = isSignup
-        ? 'Regístrate para acceder al catálogo y guardar tus favoritos.'
+        ? 'Regístrate para explorar préstamos y evaluar solicitudes con el modelo.'
         : 'Inicia sesión para acceder a tu espacio de trabajo.';
       document.getElementById('auth-submit').textContent = isSignup ? 'Crear cuenta' : 'Entrar';
       document.getElementById('password').autocomplete = isSignup ? 'new-password' : 'current-password';
@@ -702,8 +1102,8 @@
     }
 
     function statusLabel(value) {
-      if (Number(value) === 0) return 'Sin impago';
-      if (Number(value) === 1) return 'Impago';
+      if (Number(value) === 0) return 'Solvente (0)';
+      if (Number(value) === 1) return 'Impago (1)';
       return 'Sin dato';
     }
 
@@ -723,7 +1123,7 @@
         cell.colSpan = 8;
         cell.className = 'empty';
         cell.textContent = isFavorites
-          ? 'Todavía no has guardado favoritos.'
+          ? 'Todavía no has guardado préstamos favoritos.'
           : 'No se encontraron préstamos con esos filtros.';
         row.append(cell);
         target.append(row);
@@ -738,7 +1138,11 @@
         addCell(row, loan.loan_intent);
         addCell(row, formatCurrency(loan.loan_amnt));
         addCell(row, loan.loan_int_rate === null ? '—' : Number(loan.loan_int_rate).toFixed(2) + '%');
-        addCell(row, statusLabel(loan.loan_status));
+        
+        const statusCell = document.createElement('td');
+        const isDefault = Number(loan.loan_status) === 1;
+        statusCell.innerHTML = `<span class="badge ${isDefault ? 'red' : 'green'}">${isDefault ? 'Impago (1)' : 'Solvente (0)'}</span>`;
+        row.append(statusCell);
 
         const actionCell = document.createElement('td');
         const actionButton = document.createElement('button');
@@ -746,7 +1150,7 @@
         actionButton.type = 'button';
         actionButton.className = isFavorites ? 'favorite secondary' : 'favorite';
         actionButton.textContent = isFavorites ? 'Quitar' : isFavorite ? 'Quitar' : 'Guardar';
-        actionButton.setAttribute('aria-label', (isFavorite ? 'Quitar' : 'Guardar') + ' préstamo ' + loan.id + ' ' + (isFavorite ? 'de favoritos' : 'en favoritos'));
+        actionButton.setAttribute('aria-label', (isFavorite ? 'Quitar' : 'Guardar') + ' préstamo ' + loan.id);
         actionButton.addEventListener('click', () => toggleFavorite(loan.id, isFavorite));
         actionCell.append(actionButton);
         row.append(actionCell);
@@ -767,7 +1171,6 @@
         favoritesCount.textContent = '';
         return;
       }
-
       renderRows(favoriteRows, favoriteLoans, true);
       favoritesCount.textContent = 'Favoritos guardados: ' + favoriteLoans.length + '.';
     }
@@ -866,6 +1269,152 @@
       await loadFavorites();
     }
 
+    // Funciones del Simulador IA (API en Render)
+    async function checkApiStatus() {
+      try {
+        const response = await fetch(`${API_BASE_URL}/health`);
+        if (response.ok) {
+          apiStatusBadge.textContent = 'API Render: Activa';
+          apiStatusBadge.className = 'badge green';
+        } else {
+          apiStatusBadge.textContent = 'API Render: Inactiva';
+          apiStatusBadge.className = 'badge yellow';
+        }
+      } catch (_e) {
+        apiStatusBadge.textContent = 'API Render: Despertando...';
+        apiStatusBadge.className = 'badge yellow';
+      }
+
+      // Cargar métricas del modelo para el banner
+      try {
+        const infoRes = await fetch(`${API_BASE_URL}/info`);
+        if (infoRes.ok) {
+          const info = await infoRes.json();
+          if (info.modelo) {
+            document.getElementById('model-accuracy').textContent = info.modelo.exactitud_porcentaje + '%';
+            document.getElementById('model-naive').textContent = info.prediccion_ingenua.exactitud_porcentaje + '%';
+            document.getElementById('model-gain').textContent = '+' + info.modelo.mejora_puntos_porcentuales + ' pts';
+            document.getElementById('model-algorithm').textContent = info.algoritmo;
+          }
+        }
+      } catch (_err) {
+        // En espera de despertar de Render
+      }
+    }
+
+    async function evaluateLoan(event) {
+      event.preventDefault();
+      clearNotice();
+      predictSubmitBtn.disabled = true;
+      predictSubmitBtn.innerHTML = '<span>⏳</span> Despertando el modelo en Render, puede tardar un minuto...';
+
+      const formData = new FormData(predictForm);
+      const payload = {
+        person_age: Number(formData.get('person_age')),
+        person_income: Number(formData.get('person_income')),
+        person_home_ownership: String(formData.get('person_home_ownership')),
+        person_emp_length: Number(formData.get('person_emp_length')),
+        loan_intent: String(formData.get('loan_intent')),
+        loan_grade: String(formData.get('loan_grade')),
+        loan_amnt: Number(formData.get('loan_amnt')),
+        loan_int_rate: Number(formData.get('loan_int_rate')),
+        cb_person_default_on_file: String(formData.get('cb_person_default_on_file')),
+        cb_person_cred_hist_length: Number(formData.get('cb_person_cred_hist_length'))
+      };
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/predict`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          throw new Error(errData.detail || `Error HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        displayPrediction(data);
+        showNotice('Evaluación de riesgo completada con éxito por el modelo.', 'success');
+      } catch (error) {
+        showNotice('No se pudo conectar con el modelo en Render: ' + error.message + '. (Si estaba dormido, espera unos segundos y vuelve a pulsar).', 'error');
+      } finally {
+        predictSubmitBtn.disabled = false;
+        predictSubmitBtn.innerHTML = '<span>⚡</span> Evaluar Solicitud con IA';
+      }
+    }
+
+    function displayPrediction(data) {
+      const isApproved = data.loan_status === 0;
+      const probPct = data.probabilidad_impago_porcentaje;
+
+      const card = document.getElementById('prediction-result');
+      const title = document.getElementById('result-title');
+      const badge = document.getElementById('result-badge');
+      const probEl = document.getElementById('result-prob');
+      const riskEl = document.getElementById('result-risk');
+      const ratioEl = document.getElementById('result-ratio');
+      const progEl = document.getElementById('result-progress');
+      const recEl = document.getElementById('result-recommendation');
+
+      title.textContent = data.resultado;
+      badge.textContent = data.resultado;
+      probEl.textContent = probPct.toFixed(2) + '%';
+      riskEl.textContent = data.nivel_riesgo;
+      
+      const ratio = data.datos_evaluados ? (data.datos_evaluados.proporcion_ingreso * 100).toFixed(0) + '%' : '—';
+      ratioEl.textContent = ratio;
+      recEl.textContent = data.recomendacion;
+
+      progEl.style.width = Math.min(Math.max(probPct, 3), 100) + '%';
+
+      if (data.nivel_riesgo === 'Bajo') {
+        card.className = 'prediction-card approved';
+        badge.className = 'verdict-badge approved';
+        progEl.style.background = 'var(--success)';
+      } else if (data.nivel_riesgo === 'Medio') {
+        card.className = 'prediction-card conditional';
+        badge.className = 'verdict-badge conditional';
+        progEl.style.background = 'var(--warning)';
+      } else {
+        card.className = 'prediction-card rejected';
+        badge.className = 'verdict-badge rejected';
+        progEl.style.background = 'var(--danger)';
+      }
+
+      card.hidden = false;
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setSampleProfile(type) {
+      if (type === 'good') {
+        document.getElementById('p-age').value = '32';
+        document.getElementById('p-income').value = '65000';
+        document.getElementById('p-home').value = 'MORTGAGE';
+        document.getElementById('p-emp').value = '6.0';
+        document.getElementById('p-intent').value = 'VENTURE';
+        document.getElementById('p-grade').value = 'A';
+        document.getElementById('p-amount').value = '7500';
+        document.getElementById('p-rate').value = '8.5';
+        document.getElementById('p-default').value = 'N';
+        document.getElementById('p-credlen').value = '7';
+      } else {
+        document.getElementById('p-age').value = '21';
+        document.getElementById('p-income').value = '15000';
+        document.getElementById('p-home').value = 'RENT';
+        document.getElementById('p-emp').value = '0.5';
+        document.getElementById('p-intent').value = 'DEBTCONSOLIDATION';
+        document.getElementById('p-grade').value = 'E';
+        document.getElementById('p-amount').value = '14000';
+        document.getElementById('p-rate').value = '18.5';
+        document.getElementById('p-default').value = 'Y';
+        document.getElementById('p-credlen').value = '1';
+      }
+    }
+
     async function signIn(email, password) {
       clearNotice();
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -873,11 +1422,11 @@
         showNotice('No se pudo iniciar sesión: ' + error.message, 'error');
         return;
       }
-
       currentUser = data.user;
       renderAuthState();
       await loadCatalog();
       await loadFavorites();
+      checkApiStatus();
     }
 
     async function signUp(email, password) {
@@ -887,16 +1436,15 @@
         showNotice('No se pudo crear la cuenta: ' + error.message, 'error');
         return;
       }
-
       if (data.session && data.user) {
         currentUser = data.user;
         renderAuthState();
         await loadCatalog();
         await loadFavorites();
+        checkApiStatus();
         return;
       }
-
-      showNotice('Cuenta creada. Si Supabase solicita confirmar el correo, revisa tu bandeja de entrada.', 'success');
+      showNotice('Cuenta creada con éxito.', 'success');
     }
 
     authForm.addEventListener('submit', async (event) => {
@@ -944,6 +1492,10 @@
       window.setTimeout(() => loadCatalog(), 0);
     });
 
+    predictForm.addEventListener('submit', evaluateLoan);
+    document.getElementById('predict-sample-good').addEventListener('click', () => setSampleProfile('good'));
+    document.getElementById('predict-sample-risk').addEventListener('click', () => setSampleProfile('risk'));
+
     async function start() {
       const { createClient } = await import(SUPABASE_MODULE_URL);
       supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -959,6 +1511,7 @@
       if (currentUser) {
         await loadCatalog();
         await loadFavorites();
+        checkApiStatus();
       }
 
       supabase.auth.onAuthStateChange((_event, session) => {
