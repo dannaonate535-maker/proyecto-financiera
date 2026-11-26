@@ -1,0 +1,22 @@
+{
+  "objetivo": "loan_status",
+  "algoritmo": "HistGradientBoostingClassifier",
+  "prediccion_ingenua": {
+    "estrategia": "Clase más frecuente (0: sin impago)",
+    "exactitud_porcentaje": 78.12
+  },
+  "modelo": {
+    "exactitud_porcentaje": 94.03,
+    "mejora_puntos_porcentuales": 15.91,
+    "precision_porcentaje": 98.4,
+    "recall_porcentaje": 73.91,
+    "f1_score_porcentaje": 84.41,
+    "roc_auc_porcentaje": 95.06,
+    "peso_mb": 0.53
+  },
+  "muestras": {
+    "total": 32409,
+    "entrenamiento": 25927,
+    "examen": 6482
+  }
+}
