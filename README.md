@@ -1,4 +1,4 @@
-# Proyecto Financiera · Evaluación de Riesgo Crediticio
+# CrediGo · Evaluación de Riesgo Crediticio
 
 > Aplicación web del Módulo 10 (Máster en Business Analytics e IA, Inesdi).
 
