@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from pistas import preparar
+from servidor_mcp import app_mcp, mcp
 
 BASE_DIR = Path(__file__).resolve().parent
 RUTA_MODELO = BASE_DIR / "modelo.joblib"
@@ -33,7 +34,8 @@ async def lifespan(app: FastAPI):
     if RUTA_METRICAS.exists():
         with open(RUTA_METRICAS, "r", encoding="utf-8") as f:
             metricas_cache = json.load(f)
-    yield
+    async with mcp.session_manager.run():
+        yield
 
 app = FastAPI(
     title="CrediGo API de Riesgo Crediticio",
@@ -145,3 +147,5 @@ def predict(solicitud: SolicitudPrestamo):
             "motivo": datos_dict["loan_intent"],
         },
     }
+
+app.mount("/", app_mcp)
