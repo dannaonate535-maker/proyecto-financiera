@@ -21,8 +21,9 @@ SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 TABLA = "prestamos"
 COLUMNAS = (
     "id,person_age,person_income,person_home_ownership,"
-    "person_emp_length,loan_intent,loan_amnt,loan_int_rate,"
-    "loan_status,loan_percent_income"
+    "person_emp_length,loan_intent,loan_grade,loan_amnt,loan_int_rate,"
+    "loan_status,loan_percent_income,cb_person_default_on_file,"
+    "cb_person_cred_hist_length"
 )
 COLUMNA_TEXTO = "loan_intent"
 COLUMNA_NUMERO = "person_income"
@@ -139,8 +140,7 @@ def buscar_solicitudes(
     """Busca solicitudes históricas en el dataset público de CrediGo.
 
     Devuelve cuántas solicitudes cumplen los filtros y las primeras filas con
-    ingresos, motivo, importe y estado histórico. Usa los resultados antes de
-    estimar_riesgo si el usuario necesita un ejemplo parecido.
+    los campos necesarios para estimar_riesgo, además del estado histórico.
     """
     _comprobar_configuracion()
     filtros = [

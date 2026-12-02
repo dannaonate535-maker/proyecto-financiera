@@ -14,7 +14,7 @@ TOKEN = os.environ.get("MCP_TOKEN", "")
 PRUEBAS = [
     (
         "buscar_solicitudes",
-        {"motivo": "VENTURE", "estado": 0, "ingreso_minimo": 30000, "limite": 3},
+        {"orden": "de_menor_a_mayor", "limite": 1},
     ),
     (
         "estimar_riesgo",
@@ -33,6 +33,20 @@ PRUEBAS = [
         },
     ),
 ]
+
+CAMPOS_PREDICTIVOS = (
+    "person_age",
+    "person_income",
+    "person_home_ownership",
+    "person_emp_length",
+    "loan_intent",
+    "loan_grade",
+    "loan_amnt",
+    "loan_int_rate",
+    "loan_percent_income",
+    "cb_person_default_on_file",
+    "cb_person_cred_hist_length",
+)
 
 
 def comprobar_respuesta() -> None:
@@ -91,6 +105,37 @@ async def main() -> None:
                 print("[ERROR]", texto)
             else:
                 print("[ok]", texto[:1500])
+                if herramienta == "buscar_solicitudes":
+                    try:
+                        filas = json.loads(texto).get("filas", [])
+                    except json.JSONDecodeError as error:
+                        fallos += 1
+                        print("[ERROR] La respuesta de buscar_solicitudes no es JSON:", error)
+                        continue
+                    if not filas:
+                        fallos += 1
+                        print("[ERROR] buscar_solicitudes no devolvió filas.")
+                        continue
+
+                    fila = filas[0]
+                    faltan = [campo for campo in CAMPOS_PREDICTIVOS if campo not in fila]
+                    if faltan:
+                        fallos += 1
+                        print("[ERROR] Faltan campos para estimar_riesgo:", ", ".join(faltan))
+                        continue
+
+                    argumentos = {campo: fila[campo] for campo in CAMPOS_PREDICTIVOS}
+                    resultado_prediccion = await cliente.call_tool("estimar_riesgo", argumentos)
+                    texto_prediccion = (
+                        resultado_prediccion.content[0].text
+                        if resultado_prediccion.content
+                        else ""
+                    )
+                    if resultado_prediccion.is_error:
+                        fallos += 1
+                        print("[ERROR] estimar_riesgo con la primera fila:", texto_prediccion)
+                    else:
+                        print("[ok] estimar_riesgo con la primera fila:", texto_prediccion[:1500])
 
     print(
         "\nTodo bien."
