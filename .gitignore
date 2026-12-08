@@ -7,4 +7,5 @@ __pycache__/
 
 # Variables de entorno y secretos
 .env
-.env.local
+.env.*
+!.env.example

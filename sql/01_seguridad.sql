@@ -51,8 +51,10 @@ USING (auth.uid() = user_id);
 
 -- Bloque 4: Permisos de acceso (GRANT) a los roles de Supabase
 -- anon y authenticated pueden leer prestamos; solo authenticated puede gestionar favoritos.
+-- RLS controla filas, pero no sustituye los permisos de tabla (por ejemplo, TRUNCATE).
+REVOKE ALL PRIVILEGES ON TABLE public.prestamos FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.prestamos TO anon, authenticated;
-REVOKE ALL PRIVILEGES ON TABLE public.favoritos FROM authenticated;
+REVOKE ALL PRIVILEGES ON TABLE public.favoritos FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, DELETE ON public.favoritos TO authenticated;
-REVOKE USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public FROM authenticated;
-GRANT USAGE, SELECT ON SEQUENCE public.favoritos_id_seq TO authenticated;
+REVOKE ALL PRIVILEGES ON SEQUENCE public.favoritos_id_seq FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SEQUENCE public.favoritos_id_seq TO authenticated;

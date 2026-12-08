@@ -437,14 +437,34 @@ Deno.serve(async (req) => {
   }
   if (req.method !== "POST") return respuesta({ error: "Usa POST" }, 405);
 
-  const cuerpo = (await req.json().catch(() => null)) ?? {};
-  const sinEnviar = Boolean(cuerpo.sin_enviar);
+  const texto = await req.text();
+  let cuerpo: Record<string, unknown> = {};
+  if (texto.trim()) {
+    let datos: unknown;
+    try {
+      datos = JSON.parse(texto);
+    } catch {
+      return respuesta({ error: "El cuerpo debe ser JSON válido" }, 400);
+    }
+    if (typeof datos !== "object" || datos === null || Array.isArray(datos)) {
+      return respuesta({ error: "El cuerpo debe ser un objeto JSON" }, 400);
+    }
+    cuerpo = datos as Record<string, unknown>;
+  }
+
+  if (cuerpo.sin_enviar !== undefined && typeof cuerpo.sin_enviar !== "boolean") {
+    return respuesta({ error: "sin_enviar debe ser booleano" }, 400);
+  }
+  if (cuerpo.segundo_plano !== undefined && typeof cuerpo.segundo_plano !== "boolean") {
+    return respuesta({ error: "segundo_plano debe ser booleano" }, 400);
+  }
+  const sinEnviar = cuerpo.sin_enviar === true;
 
   const faltan = (sinEnviar ? [] : ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"]).filter((n) => !env(n));
   if (faltan.length) return respuesta({ error: `Faltan estos secretos: ${faltan.join(", ")}` }, 500);
 
-  if (cuerpo.segundo_plano) {
-    EdgeRuntime.waitUntil(trabajo(false));
+  if (cuerpo.segundo_plano === true) {
+    EdgeRuntime.waitUntil(trabajo(sinEnviar));
     return respuesta({ ok: true, en_marcha: true }, 202);
   }
   const resultado = await trabajo(sinEnviar);

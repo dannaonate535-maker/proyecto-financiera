@@ -21,4 +21,5 @@
 ## Reglas para el agente
 
 - Habla en español.
-- Ninguna clave, contraseña ni token en ningún archivo.
+- Ninguna clave secreta, contraseña ni token en ningún archivo.
+- Excepción: la clave `SUPABASE_PUBLISHABLE_KEY` puede aparecer en el cliente web porque es pública por diseño. Nunca guardar una clave `service_role`, `sb_secret_` ni otro secreto en el cliente; el acceso a los datos se protege con RLS.
