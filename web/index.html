@@ -8,11 +8,11 @@
   <style>
     :root {
       color-scheme: light;
-      --primary: #1e3a8a;
-      --primary-hover: #1d4ed8;
-      --primary-light: #eff6ff;
-      --accent: #0ea5e9;
-      --bg: #f8fafc;
+      --primary: #123b5d;
+      --primary-hover: #0f766e;
+      --primary-light: #e8f6f5;
+      --accent: #14b8a6;
+      --bg: #f3f8fb;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
@@ -23,9 +23,9 @@
       --warning: #d97706;
       --warning-bg: #fffbeb;
       --warning-border: #fde68a;
-      --success: #16a34a;
-      --success-bg: #f0fdf4;
-      --success-border: #bbf7d0;
+      --success: #0f766e;
+      --success-bg: #ecfdf8;
+      --success-border: #99f6e4;
       --radius: 14px;
       --radius-sm: 8px;
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
@@ -79,7 +79,7 @@
       flex-direction: column;
       justify-content: space-between;
       padding: 3rem 2.5rem;
-      background: linear-gradient(145deg, #0f172a, #1e3a8a 55%, #0284c7);
+      background: linear-gradient(145deg, #102a43, #123b5d 55%, #0f9f9a);
       color: #fff;
     }
 
@@ -479,8 +479,8 @@
       gap: 1rem;
       margin-bottom: 1.5rem;
       padding: 1rem 1.25rem;
-      background: linear-gradient(135deg, #eff6ff, #f0fdf4);
-      border: 1px solid #bfdbfe;
+      background: linear-gradient(135deg, #ecfeff, #f0fdfa);
+      border: 1px solid #a5f3fc;
       border-radius: 12px;
     }
 
@@ -522,17 +522,17 @@
       box-shadow: var(--shadow);
     }
 
-    .prediction-card.approved {
+    .prediction-card.low {
       border-color: var(--success-border);
-      background: linear-gradient(180deg, #f0fdf4, #ffffff 60%);
+      background: linear-gradient(180deg, var(--success-bg), #ffffff 60%);
     }
 
-    .prediction-card.rejected {
+    .prediction-card.high {
       border-color: var(--danger-border);
       background: linear-gradient(180deg, #fef2f2, #ffffff 60%);
     }
 
-    .prediction-card.conditional {
+    .prediction-card.medium {
       border-color: var(--warning-border);
       background: linear-gradient(180deg, #fffbeb, #ffffff 60%);
     }
@@ -551,19 +551,54 @@
       border-radius: 999px;
     }
 
-    .verdict-badge.approved {
+    .verdict-badge.low {
       background: var(--success);
       color: #fff;
     }
 
-    .verdict-badge.rejected {
+    .verdict-badge.high {
       background: var(--danger);
       color: #fff;
     }
 
-    .verdict-badge.conditional {
+    .verdict-badge.medium {
       background: var(--warning);
       color: #fff;
+    }
+
+    .result-guidance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .result-guidance {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .result-guidance h4 {
+      margin: 0 0 0.4rem;
+      color: var(--primary);
+      font-size: 0.98rem;
+    }
+
+    .result-guidance p {
+      margin: 0;
+      color: #334155;
+      font-size: 0.94rem;
+    }
+
+    .prediction-disclaimer {
+      margin: 1rem 0 0;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-sm);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.9rem;
     }
 
     .progress-bar-wrap {
@@ -819,7 +854,7 @@
         <!-- Vista 2: Simulador de Riesgo IA (API Render) -->
         <section id="simulator-view" class="panel" aria-labelledby="simulator-heading" hidden>
           <h2 id="simulator-heading">Simulador de Riesgo Crediticio con IA</h2>
-          <p class="muted">Introduce los datos del solicitante para predecir en tiempo real la viabilidad del préstamo y la probabilidad de impago.</p>
+          <p class="muted">Introduce los datos del solicitante para estimar la probabilidad de impago y el nivel de riesgo de forma orientativa.</p>
 
           <div id="model-banner" class="model-info-banner">
             <div>
@@ -928,10 +963,10 @@
           <div id="prediction-result" class="prediction-card" hidden>
             <div class="prediction-header">
               <div>
-                <span class="stat-label">Veredicto del Modelo</span>
+                <span class="stat-label">Resultado orientativo</span>
                 <h3 id="result-title" style="margin: 0.25rem 0 0; font-size: 1.6rem;">—</h3>
               </div>
-              <span id="result-badge" class="verdict-badge approved">APROBADO</span>
+              <span id="result-badge" class="verdict-badge low">RIESGO BAJO</span>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin: 1.25rem 0;">
@@ -950,10 +985,24 @@
             </div>
 
             <div class="progress-bar-wrap">
-              <div id="result-progress" class="progress-bar-fill" style="width: 0%; background: var(--success);"></div>
+              <div id="result-progress" class="progress-bar-fill" role="progressbar" aria-label="Probabilidad estimada de impago" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="width: 0%; background: var(--success);"></div>
             </div>
 
-            <p id="result-recommendation" style="margin-top: 1rem; font-weight: 500; font-size: 1rem; color: #334155;"></p>
+            <div class="result-guidance-grid">
+              <div class="result-guidance">
+                <h4>¿Cómo leer este resultado?</h4>
+                <p id="result-explanation"></p>
+              </div>
+              <div class="result-guidance">
+                <h4>Sugerencias orientativas</h4>
+                <p id="result-guidance"></p>
+              </div>
+            </div>
+
+            <p class="prediction-disclaimer">
+              El modelo identifica patrones en datos históricos; no explica causas individuales ni garantiza el resultado.
+              Esta estimación no aprueba ni rechaza una solicitud: cualquier decisión requiere una revisión humana.
+            </p>
           </div>
         </section>
 
@@ -1348,8 +1397,46 @@
     }
 
     function displayPrediction(data) {
-      const isApproved = data.loan_status === 0;
       const probPct = data.probabilidad_impago_porcentaje;
+      if (!Number.isFinite(probPct) || probPct < 0 || probPct > 100) {
+        throw new Error('El modelo devolvió una probabilidad no válida.');
+      }
+
+      const nivelesRiesgo = {
+        Bajo: {
+          etiqueta: 'Riesgo bajo',
+          insignia: 'RIESGO BAJO',
+          clase: 'low',
+          color: 'var(--success)',
+          explicacion: `La probabilidad estimada de impago es ${probPct.toFixed(2)} %, dentro del nivel bajo (menos del 25 %).`,
+          sugerencia: 'Comprueba que los datos estén completos y revisa la capacidad de pago. Un nivel bajo no garantiza que el préstamo se pague.',
+        },
+        Medio: {
+          etiqueta: 'Riesgo medio',
+          insignia: 'RIESGO MEDIO',
+          clase: 'medium',
+          color: 'var(--warning)',
+          explicacion: `La probabilidad estimada de impago es ${probPct.toFixed(2)} %, dentro del nivel medio (desde el 25 % y menos del 50 %).`,
+          sugerencia: 'Revisa los datos y la capacidad de pago con más detalle. Puedes comparar otros escenarios y solicitar una valoración humana.',
+        },
+        Alto: {
+          etiqueta: 'Riesgo alto',
+          insignia: 'RIESGO ALTO',
+          clase: 'high',
+          color: 'var(--danger)',
+          explicacion: `La probabilidad estimada de impago es ${probPct.toFixed(2)} %, dentro del nivel alto (50 % o más).`,
+          sugerencia: 'Verifica los datos y pide una revisión humana independiente. No uses por sí sola esta estimación para descartar a una persona.',
+        },
+      };
+      const nivel = Object.hasOwn(nivelesRiesgo, data.nivel_riesgo)
+        ? nivelesRiesgo[data.nivel_riesgo]
+        : null;
+      if (!nivel) throw new Error('El modelo devolvió un nivel de riesgo no válido.');
+      const riesgoCoherente =
+        (data.nivel_riesgo === 'Bajo' && probPct < 25) ||
+        (data.nivel_riesgo === 'Medio' && probPct >= 25 && probPct < 50) ||
+        (data.nivel_riesgo === 'Alto' && probPct >= 50);
+      if (!riesgoCoherente) throw new Error('El nivel de riesgo no coincide con la probabilidad devuelta.');
 
       const card = document.getElementById('prediction-result');
       const title = document.getElementById('result-title');
@@ -1358,32 +1445,25 @@
       const riskEl = document.getElementById('result-risk');
       const ratioEl = document.getElementById('result-ratio');
       const progEl = document.getElementById('result-progress');
-      const recEl = document.getElementById('result-recommendation');
+      const explanationEl = document.getElementById('result-explanation');
+      const guidanceEl = document.getElementById('result-guidance');
 
-      title.textContent = data.resultado;
-      badge.textContent = data.resultado;
+      title.textContent = nivel.etiqueta;
+      badge.textContent = nivel.insignia;
       probEl.textContent = probPct.toFixed(2) + '%';
       riskEl.textContent = data.nivel_riesgo;
       
       const ratio = data.datos_evaluados ? (data.datos_evaluados.proporcion_ingreso * 100).toFixed(0) + '%' : '—';
       ratioEl.textContent = ratio;
-      recEl.textContent = data.recomendacion;
+      explanationEl.textContent = nivel.explicacion;
+      guidanceEl.textContent = nivel.sugerencia;
 
       progEl.style.width = Math.min(Math.max(probPct, 3), 100) + '%';
+      progEl.style.background = nivel.color;
+      progEl.setAttribute('aria-valuenow', String(probPct));
+      card.className = `prediction-card ${nivel.clase}`;
 
-      if (data.nivel_riesgo === 'Bajo') {
-        card.className = 'prediction-card approved';
-        badge.className = 'verdict-badge approved';
-        progEl.style.background = 'var(--success)';
-      } else if (data.nivel_riesgo === 'Medio') {
-        card.className = 'prediction-card conditional';
-        badge.className = 'verdict-badge conditional';
-        progEl.style.background = 'var(--warning)';
-      } else {
-        card.className = 'prediction-card rejected';
-        badge.className = 'verdict-badge rejected';
-        progEl.style.background = 'var(--danger)';
-      }
+      badge.className = `verdict-badge ${nivel.clase}`;
 
       card.hidden = false;
       card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
