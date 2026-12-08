@@ -622,6 +622,25 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .catalog-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .catalog-page-status {
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .catalog-pagination button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -718,6 +737,20 @@
         min-height: auto;
         padding: 2rem 1.5rem;
       }
+
+      .catalog-pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .catalog-pagination button {
+        flex: 1 1 130px;
+      }
+
+      .catalog-page-status {
+        flex-basis: 100%;
+        order: -1;
+      }
     }
   </style>
 </head>
@@ -796,7 +829,7 @@
         <!-- Vista 1: Catálogo de Préstamos (Supabase) -->
         <section id="catalog-view" class="panel" aria-labelledby="filters-heading">
           <h2 id="filters-heading">Explorar préstamos históricos</h2>
-          <p class="muted">Filtrado directo sobre los 32.409 préstamos alojados en Supabase (máx. 50 por consulta).</p>
+          <p class="muted">Consulta registros históricos; no son ofertas vigentes ni decisiones de aprobación. Puedes filtrar y recorrer los resultados en páginas de hasta 50 registros.</p>
           <form id="filter-form" class="filter-grid">
             <div>
               <label for="intent-filter">Motivo del préstamo</label>
@@ -826,6 +859,31 @@
               <label for="income-max">Ingreso anual máximo (€)</label>
               <input id="income-max" name="income-max" type="number" min="0" step="1000" placeholder="Ej: 80000">
             </div>
+            <div>
+              <label for="age-min">Edad mínima</label>
+              <input id="age-min" name="age-min" type="number" min="0" step="1" placeholder="Ej: 25">
+            </div>
+            <div>
+              <label for="age-max">Edad máxima</label>
+              <input id="age-max" name="age-max" type="number" min="0" step="1" placeholder="Ej: 60">
+            </div>
+            <div>
+              <label for="amount-min">Importe mínimo (€)</label>
+              <input id="amount-min" name="amount-min" type="number" min="0" step="500" placeholder="Ej: 5000">
+            </div>
+            <div>
+              <label for="amount-max">Importe máximo (€)</label>
+              <input id="amount-max" name="amount-max" type="number" min="0" step="500" placeholder="Ej: 20000">
+            </div>
+            <div>
+              <label for="catalog-sort">Ordenar resultados</label>
+              <select id="catalog-sort" name="sort">
+                <option value="id_asc">ID: menor a mayor</option>
+                <option value="income_desc">Ingresos: mayor a menor</option>
+                <option value="amount_desc">Importe: mayor a menor</option>
+                <option value="rate_asc">Tasa: menor a mayor</option>
+              </select>
+            </div>
             <div class="button-row">
               <button type="submit">Aplicar filtros</button>
               <button id="reset-filters" class="secondary" type="reset">Limpiar</button>
@@ -849,6 +907,11 @@
               <tbody id="catalog-rows"></tbody>
             </table>
           </div>
+          <nav id="catalog-pagination" class="catalog-pagination" aria-label="Paginación del catálogo" hidden>
+            <button id="catalog-previous" class="secondary" type="button">Anterior</button>
+            <span id="catalog-page-status" class="catalog-page-status" aria-live="polite"></span>
+            <button id="catalog-next" class="secondary" type="button">Siguiente</button>
+          </nav>
         </section>
 
         <!-- Vista 2: Simulador de Riesgo IA (API Render) -->
@@ -1046,6 +1109,13 @@
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_LZUdEAPhq4qSuxCP-_IZpQ_bWG40V7v';
     const SUPABASE_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
     const API_BASE_URL = 'https://proyecto-financiera.onrender.com';
+    const CATALOG_PAGE_SIZE = 50;
+    const CATALOG_SORTS = {
+      id_asc: { column: 'id', ascending: true },
+      income_desc: { column: 'person_income', ascending: false },
+      amount_desc: { column: 'loan_amnt', ascending: false },
+      rate_asc: { column: 'loan_int_rate', ascending: true }
+    };
 
     const CATALOG_COLUMNS = [
       'id',
@@ -1066,6 +1136,10 @@
     const catalogRows = document.getElementById('catalog-rows');
     const favoriteRows = document.getElementById('favorite-rows');
     const catalogCount = document.getElementById('catalog-count');
+    const catalogPagination = document.getElementById('catalog-pagination');
+    const catalogPrevious = document.getElementById('catalog-previous');
+    const catalogNext = document.getElementById('catalog-next');
+    const catalogPageStatus = document.getElementById('catalog-page-status');
     const favoritesCount = document.getElementById('favorites-count');
     const catalogView = document.getElementById('catalog-view');
     const simulatorView = document.getElementById('simulator-view');
@@ -1086,6 +1160,9 @@
     let supabase;
     let currentUser = null;
     let catalogLoans = [];
+    let catalogTotal = 0;
+    let catalogPage = 0;
+    let catalogRequestId = 0;
     let favoriteLoans = [];
     let favoriteIds = new Set();
     let authMode = 'login';
@@ -1209,9 +1286,24 @@
 
     function renderCatalog() {
       renderRows(catalogRows, catalogLoans, false);
-      catalogCount.textContent = catalogLoans.length
-        ? 'Resultados mostrados: ' + catalogLoans.length + (catalogLoans.length === 50 ? ' (máximo por consulta).' : '.')
-        : 'No hay resultados que mostrar.';
+      if (catalogTotal === 0) {
+        catalogCount.textContent = 'No se encontraron registros con esos filtros.';
+        catalogPagination.hidden = true;
+        return;
+      }
+
+      const totalPages = Math.ceil(catalogTotal / CATALOG_PAGE_SIZE);
+      const firstResult = catalogPage * CATALOG_PAGE_SIZE + 1;
+      const lastResult = Math.min((catalogPage + 1) * CATALOG_PAGE_SIZE, catalogTotal);
+      const numberFormat = new Intl.NumberFormat('es-ES');
+      catalogCount.textContent =
+        'Mostrando ' + numberFormat.format(firstResult) + '–' + numberFormat.format(lastResult) +
+        ' de ' + numberFormat.format(catalogTotal) + ' préstamos históricos.';
+      catalogPagination.hidden = totalPages <= 1;
+      catalogPrevious.disabled = catalogPage === 0;
+      catalogNext.disabled = catalogPage >= totalPages - 1;
+      catalogPageStatus.textContent =
+        'Página ' + numberFormat.format(catalogPage + 1) + ' de ' + numberFormat.format(totalPages);
     }
 
     function renderFavorites() {
@@ -1224,37 +1316,73 @@
       favoritesCount.textContent = 'Favoritos guardados: ' + favoriteLoans.length + '.';
     }
 
-    async function loadCatalog() {
+    async function loadCatalog(page = 0) {
+      const requestId = ++catalogRequestId;
       clearNotice();
       catalogRows.replaceChildren();
-      catalogCount.textContent = 'Cargando préstamos…';
+      catalogPagination.hidden = true;
+      catalogCount.textContent = 'Cargando registros históricos…';
 
       const formData = new FormData(filterForm);
+      const sort = CATALOG_SORTS[String(formData.get('sort'))];
+      if (!sort) {
+        catalogCount.textContent = 'No se pudo aplicar el orden seleccionado.';
+        showNotice('Selecciona un criterio de orden válido.', 'error');
+        return;
+      }
+
       let query = supabase
         .from('prestamos')
-        .select(CATALOG_COLUMNS)
-        .order('id', { ascending: true })
-        .limit(50);
+        .select(CATALOG_COLUMNS, { count: 'exact' })
+        .order(sort.column, { ascending: sort.ascending });
+      if (sort.column !== 'id') query = query.order('id', { ascending: true });
+      query = query.range(page * CATALOG_PAGE_SIZE, (page + 1) * CATALOG_PAGE_SIZE - 1);
 
       const intent = formData.get('intent');
       const status = formData.get('status');
       const incomeMin = formData.get('income-min');
       const incomeMax = formData.get('income-max');
+      const ageMin = formData.get('age-min');
+      const ageMax = formData.get('age-max');
+      const amountMin = formData.get('amount-min');
+      const amountMax = formData.get('amount-max');
 
       if (intent) query = query.eq('loan_intent', intent);
       if (status !== '') query = query.eq('loan_status', Number(status));
       if (incomeMin !== '') query = query.gte('person_income', Number(incomeMin));
       if (incomeMax !== '') query = query.lte('person_income', Number(incomeMax));
+      if (ageMin !== '') query = query.gte('person_age', Number(ageMin));
+      if (ageMax !== '') query = query.lte('person_age', Number(ageMax));
+      if (amountMin !== '') query = query.gte('loan_amnt', Number(amountMin));
+      if (amountMax !== '') query = query.lte('loan_amnt', Number(amountMax));
 
-      const { data, error } = await query;
+      const { data, error, count } = await query;
+      if (requestId !== catalogRequestId) return;
       if (error) {
         catalogLoans = [];
-        renderCatalog();
+        catalogTotal = 0;
+        catalogCount.textContent = 'No se pudieron cargar los registros.';
         showNotice('No se pudo cargar el catálogo: ' + error.message, 'error');
         return;
       }
 
+      if (count === null) {
+        catalogLoans = [];
+        catalogTotal = 0;
+        catalogCount.textContent = 'No se pudo obtener el total de resultados.';
+        showNotice('Supabase no devolvió el total de registros del catálogo.', 'error');
+        return;
+      }
+
+      const totalPages = Math.ceil(count / CATALOG_PAGE_SIZE);
+      if (totalPages > 0 && page >= totalPages) {
+        await loadCatalog(totalPages - 1);
+        return;
+      }
+
       catalogLoans = data || [];
+      catalogTotal = count;
+      catalogPage = page;
       renderCatalog();
     }
 
@@ -1559,18 +1687,28 @@
 
     filterForm.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const minimum = document.getElementById('income-min').value;
-      const maximum = document.getElementById('income-max').value;
-      if (minimum !== '' && maximum !== '' && Number(minimum) > Number(maximum)) {
-        showNotice('El ingreso mínimo no puede ser mayor que el máximo.', 'error');
-        return;
+      const ranges = [
+        { min: 'income-min', max: 'income-max', label: 'ingresos' },
+        { min: 'age-min', max: 'age-max', label: 'edad' },
+        { min: 'amount-min', max: 'amount-max', label: 'importe' }
+      ];
+      for (const range of ranges) {
+        const minimum = document.getElementById(range.min).value;
+        const maximum = document.getElementById(range.max).value;
+        if (minimum !== '' && maximum !== '' && Number(minimum) > Number(maximum)) {
+          showNotice('El mínimo de ' + range.label + ' no puede ser mayor que el máximo.', 'error');
+          return;
+        }
       }
-      await loadCatalog();
+      await loadCatalog(0);
     });
 
     filterForm.addEventListener('reset', () => {
-      window.setTimeout(() => loadCatalog(), 0);
+      window.setTimeout(() => loadCatalog(0), 0);
     });
+
+    catalogPrevious.addEventListener('click', () => loadCatalog(catalogPage - 1));
+    catalogNext.addEventListener('click', () => loadCatalog(catalogPage + 1));
 
     predictForm.addEventListener('submit', evaluateLoan);
     document.getElementById('predict-sample-good').addEventListener('click', () => setSampleProfile('good'));
